@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM — Nikolas Ribeiro Imóveis</title>
+
+<style>
+:root {
+  --navy:    #0D1B2A;
+  --navy2:   #152236;
+  --gold:    #C9A84C;
+  --gold2:   #D4B86A;
+  --gold-m:  #8B7035;
+  --bg:      #F2EFE9;
+  --bg2:     #FFFFFF;
+  --creme:   #F5F0E8;
+  --border:  #E2DDD5;
+  --border2: #CEC9BF;
+  --text:    #0D1B2A;
+  --text2:   #3A3530;
+  --text3:   #8B7035;
+  --red:     #B03A2E;
+  --red-bg:  #FCECEA;
+  --green:   #1A6645;
+  --green-bg:#E8F4EE;
+  --amber:   #8B6914;
+  --amber-bg:#FAF0D7;
+  --blue:    #185fa5;
+  --blue-bg: #e6f1fb;
+  --purple:  #534ab7;
+  --purple-bg:#eeedfe;
+  --teal:    #0f6e56;
+  --teal-bg: #e1f5ee;
+  --radius:  8px;
+  --radius-sm: 4px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Montserrat', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 13px; }
+
+/* ── HEADER ── */
+.header { background: var(--navy); border-bottom: 2px solid var(--gold); padding: 0 2rem; display: flex; align-items: center; gap: 1rem; height: 60px; }
+.logo { font-family: 'Cormorant Garamond', serif; color: var(--gold); font-size: 20px; font-weight: 600; letter-spacing: 0.06em; white-space: nowrap; }
+.header-spacer { flex: 1; }
+.header-tag { font-size: 10px; color: rgba(201,168,76,0.55); text-transform: uppercase; letter-spacing: 0.12em; font-weight: 500; }
+
+/* ── LAYOUT ── */
+.app { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 60px); }
+
+/* ── SIDEBAR ── */
+.sidebar { background: var(--navy); padding: 1.5rem 0; border-right: 1px solid rgba(201,168,76,0.15); }
+.nav-section { padding: 1.5rem 1.5rem 0.5rem; font-size: 9px; color: rgba(255,255,255,0.18); text-transform: uppercase; letter-spacing: 0.15em; font-weight: 600; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 1.5rem; cursor: pointer; color: rgba(255,255,255,0.4); font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; transition: all .15s; }
+.nav-item:hover { color: rgba(255,255,255,0.75); background: rgba(201,168,76,0.06); }
+.nav-item.active { color: var(--gold); background: rgba(201,168,76,0.1); border-right: 2px solid var(--gold); }
+.nav-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+/* ── MAIN ── */
+.main { padding: 2rem; overflow-y: auto; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── METRICS ── */
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 2rem; }
+.metric { background: var(--bg2); border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: var(--radius); padding: 1rem 1.25rem; }
+.metric-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--gold-m); margin-bottom: 6px; font-weight: 600; }
+.metric-value { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 600; color: var(--text); line-height: 1; }
+.metric-value.gold  { color: var(--gold); }
+.metric-value.green { color: var(--green); }
+.metric-value.red   { color: var(--red); }
+
+/* ── TOOLBAR ── */
+.toolbar { display: flex; gap: 8px; margin-bottom: 1.5rem; align-items: center; flex-wrap: wrap; }
+.toolbar input[type=text] { font-family: 'Montserrat', sans-serif; font-size: 12px; padding: 7px 12px; border: none; border-bottom: 1.5px solid var(--navy2); border-radius: 0; background: transparent; color: var(--text); outline: none; transition: border-color .15s; flex: 1; min-width: 160px; }
+.toolbar input[type=text]:focus { border-bottom-color: var(--gold); }
+.toolbar select { font-family: 'Montserrat', sans-serif; font-size: 12px; padding: 7px 12px; border: 1px solid var(--border2); border-bottom: 1.5px solid var(--navy2); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); outline: none; cursor: pointer; transition: border-color .15s; }
+.toolbar select:focus { border-bottom-color: var(--gold); }
+
+/* ── BUTTONS ── */
+.btn { font-family: 'Montserrat', sans-serif; padding: 7px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border2); background: transparent; cursor: pointer; font-size: 11px; font-weight: 600; color: var(--text); letter-spacing: 0.04em; transition: all .15s; }
+.btn:hover { background: var(--creme); }
+.btn-primary { background: var(--navy); color: rgba(201,168,76,0.9); border-color: var(--navy); }
+.btn-primary:hover { background: var(--navy2); color: var(--gold); }
+.btn-gold { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+.btn-gold:hover { background: var(--gold2); }
+.btn-danger { color: var(--red); border-color: #F5C6C2; }
+.btn-danger:hover { background: var(--red-bg); }
+.btn-sm { padding: 4px 10px; font-size: 10px; }
+
+/* ── TWO COL ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+
+/* ── CLIENT CARDS ── */
+.client-list { display: flex; flex-direction: column; gap: 8px; }
+.client-card { background: var(--bg2); border: 1px solid var(--border); border-left: 3px solid transparent; border-radius: var(--radius); padding: 12px 14px; cursor: pointer; transition: all .15s; }
+.client-card:hover { border-left-color: var(--gold-m); box-shadow: 0 2px 8px rgba(13,27,42,0.07); }
+.client-card.selected { border-left-color: var(--gold); box-shadow: 0 2px 12px rgba(201,168,76,0.15); }
+.card-header { display: flex; align-items: center; gap: 10px; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 600; flex-shrink: 0; }
+.card-name { font-weight: 600; font-size: 13px; color: var(--text); }
+.card-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.card-meta { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+
+/* ── BADGES ── */
+.badge { font-size: 9px; padding: 2px 8px; border-radius: 2px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.b-interesse  { background: #E8EEF6; color: #1A4A8A; }
+.b-negociacao { background: var(--amber-bg); color: var(--amber); }
+.b-ativo      { background: var(--green-bg); color: var(--green); }
+.b-concluido  { background: #E0F0E8; color: #0F5233; }
+.b-inativo    { background: #EDEAE4; color: #5A5650; }
+.b-atrasado   { background: var(--red-bg); color: var(--red); }
+.b-hoje       { background: var(--amber-bg); color: var(--amber); }
+.b-ok         { background: var(--green-bg); color: var(--green); }
+.b-enviada    { background: var(--amber-bg); color: var(--amber); }
+.b-aceita     { background: var(--green-bg); color: var(--green); }
+.b-recusada   { background: var(--red-bg); color: var(--red); }
+.b-emNeg      { background: #EEEDFE; color: #3C3489; }
+
+/* ── DETAIL PANEL ── */
+.detail-panel { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+.divider { border: none; border-top: 1px solid var(--border); margin: .85rem 0; }
+.field-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--gold-m); margin-bottom: 3px; font-weight: 600; }
+.field-value { font-size: 13px; color: var(--text); }
+.section-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--gold-m); font-weight: 700; margin-bottom: 8px; }
+.two-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+
+/* ── CADÊNCIA STEPS ── */
+.step { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); border-left: 3px solid var(--border); margin-bottom: 7px; background: var(--bg2); transition: border-color .12s; }
+.step:hover { border-left-color: var(--gold-m); }
+.step.done { opacity: .4; }
+.step.overdue { border-left-color: var(--red); background: #FFFAFA; }
+.step.today   { border-left-color: var(--gold); background: #FFFDF5; }
+.chk { width: 16px; height: 16px; border-radius: 3px; border: 1.5px solid var(--border2); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 10px; margin-top: 2px; transition: all .12s; }
+.chk.on { background: var(--navy); border-color: var(--navy); color: var(--gold); }
+.step-info { flex: 1; min-width: 0; }
+.step-title { font-size: 12px; font-weight: 600; color: var(--text); }
+.step-desc  { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.step-date  { font-size: 10px; color: var(--text3); margin-top: 3px; }
+.step-num { width: 22px; height: 22px; border-radius: 50%; background: var(--navy); color: var(--gold); font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.step-num.done { background: var(--creme); color: var(--text3); }
+.progress-bar-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; }
+.progress-bar { flex: 1; background: var(--border); border-radius: 99px; height: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--gold); border-radius: 99px; transition: width .3s; }
+
+/* ── PROPOSTA CARDS ── */
+.pcard { background: var(--bg2); border: 1px solid var(--border); border-left: 3px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; transition: border-left-color .15s; }
+.pcard:hover { border-left-color: var(--gold-m); }
+.pcard.aceita   { border-left-color: var(--green); }
+.pcard.recusada { opacity: .5; }
+.p3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 10px; }
+.p2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-bottom: 10px; }
+.pcell .lbl { font-size: 9px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--gold-m); margin-bottom: 2px; font-weight: 600; }
+.pcell .val { font-size: 13px; font-weight: 600; color: var(--text); }
+.pcell .val.sm { font-size: 12px; font-weight: 400; color: var(--text2); }
+.pcell .val.green { color: var(--green); }
+.pcard-cond { font-size: 11px; color: var(--text2); padding: 8px 10px; background: var(--creme); border-radius: var(--radius-sm); margin-bottom: 10px; border-left: 2px solid var(--gold-m); }
+
+/* ── AGENDA ── */
+.agenda-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; background: var(--bg2); border: 1px solid var(--border); border-left: 3px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; transition: border-left-color .12s; }
+.agenda-item:hover   { border-left-color: var(--gold-m); }
+.agenda-item.overdue { border-left-color: var(--red); }
+.agenda-item.today   { border-left-color: var(--gold); }
+.adate { text-align: center; min-width: 40px; }
+.aday  { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 600; line-height: 1; color: var(--text); }
+.amon  { font-size: 9px; text-transform: uppercase; color: var(--text3); letter-spacing: 0.08em; font-weight: 600; }
+.agenda-body { flex: 1; }
+.agenda-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.agenda-sub   { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.section-header { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em; color: var(--gold-m); margin-bottom: 8px; margin-top: 1.25rem; padding-left: 10px; border-left: 3px solid var(--gold); }
+.section-header:first-child { margin-top: 0; }
+
+/* ── PIPELINE ── */
+.pipeline { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; }
+.pcol { min-width: 180px; flex-shrink: 0; }
+.pcol-header { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px; border-bottom: 2px solid; }
+.pcol-card { background: var(--bg2); border: 1px solid var(--border); border-left: 3px solid transparent; border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 7px; cursor: pointer; transition: all .12s; }
+.pcol-card:hover { border-left-color: var(--gold-m); transform: translateY(-1px); box-shadow: 0 2px 8px rgba(13,27,42,0.08); }
+.pcol-name { font-size: 12px; font-weight: 600; color: var(--text); }
+.pcol-val  { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.pcol-flag { font-size: 10px; margin-top: 4px; font-weight: 600; }
+
+/* ── ACTIVITY ── */
+.activity-item { display: flex; gap: 9px; margin-bottom: 7px; }
+.activity-dot  { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); margin-top: 5px; flex-shrink: 0; }
+.activity-text { font-size: 12px; color: var(--text2); }
+
+/* ── HISTORY INPUT ── */
+.hist-input { display: flex; gap: 7px; margin-top: 10px; }
+.hist-input input { flex: 1; font-family: 'Montserrat', sans-serif; font-size: 12px; padding: 7px 0; border: none; border-bottom: 1.5px solid var(--navy2); background: transparent; color: var(--text); outline: none; transition: border-color .15s; }
+.hist-input input:focus { border-bottom-color: var(--gold); }
+
+/* ── MODAL ── */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(13,27,42,0.6); z-index: 200; align-items: flex-start; justify-content: center; padding-top: 24px; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--bg2); border-radius: var(--radius); border-top: 3px solid var(--gold); box-shadow: 0 20px 60px rgba(13,27,42,0.25); padding: 1.5rem; width: 100%; max-width: 500px; max-height: 88vh; overflow-y: auto; }
+.modal-title { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 600; color: var(--navy); margin-bottom: 1.25rem; padding-bottom: .75rem; border-bottom: 1px solid var(--border); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-field { display: flex; flex-direction: column; gap: 5px; }
+.form-field.full { grid-column: 1 / -1; }
+.form-field label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--gold-m); font-weight: 700; }
+.form-field input, .form-field select, .form-field textarea { font-family: 'Montserrat', sans-serif; padding: 8px 0; border: none; border-bottom: 1.5px solid var(--navy2); background: transparent; color: var(--text); font-size: 12px; outline: none; transition: border-color .15s; border-radius: 0; }
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-bottom-color: var(--gold); }
+.form-field select { background: transparent; cursor: pointer; }
+.form-field textarea { resize: vertical; min-height: 60px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { display: flex; overflow-x: auto; padding: 0; }
+  .nav-item { white-space: nowrap; border-right: none; border-bottom: 2px solid transparent; }
+  .nav-item.active { border-right: none; border-bottom-color: var(--gold); }
+  .nav-section { display: none; }
+  .metrics { grid-template-columns: repeat(2,1fr); }
+  .two-col { grid-template-columns: 1fr; }
+  .form-grid { grid-column: 1fr; }
+}
+</style>
+<div id="setup-banner" style="display:none;background:#0D1B2A;border-bottom:1px solid rgba(201,168,76,0.3);padding:12px 2rem;font-family:'Montserrat',sans-serif;font-size:12px;color:#fff;align-items:center;gap:12px;flex-wrap:wrap;">
+  <span style="color:#C9A84C;font-weight:600;">⚙ Configuração inicial —</span>
+  <span style="color:rgba(255,255,255,0.7);">Cole a URL do seu Google Apps Script:</span>
+  <input id="api-url-input" type="text" placeholder="https://script.google.com/macros/s/..." 
+    style="flex:1;min-width:260px;padding:6px 10px;border-radius:4px;border:1px solid #C9A84C;background:#152236;color:#fff;font-size:12px;font-family:'Montserrat',sans-serif;outline:none;" />
+  <button onclick="saveApiUrl()" style="padding:6px 14px;background:#C9A84C;color:#0D1B2A;border:none;border-radius:4px;font-family:'Montserrat',sans-serif;font-size:12px;font-weight:600;cursor:pointer;">Conectar</button>
+  <button onclick="document.getElementById('setup-banner').style.display='none'" style="padding:6px 10px;background:transparent;color:rgba(255,255,255,0.4);border:1px solid rgba(255,255,255,0.15);border-radius:4px;font-family:'Montserrat',sans-serif;font-size:12px;cursor:pointer;">Usar offline</button>
+</div>
+
+<div class="header">
+  <div style="font-family:'Montserrat',sans-serif;font-size:20px;font-weight:700;color:#ffffff;letter-spacing:0.15em;">NR <span style="color:#c9a96e;">LEADS</span></div>
+  <div class="header-spacer"></div>
+  <div class="header-tag">CRM · Alto Padrão</div>
+  <span id="sync-status" style="font-size:10px;color:rgba(201,169,110,0.6);margin-left:12px;"></span>
+  <button id="sync-btn" onclick="syncNow()" title="Sincronizar com Google Sheets" style="margin-left:8px;font-family:Montserrat,sans-serif;font-size:10px;padding:4px 10px;border:1px solid rgba(201,169,110,0.3);border-radius:4px;background:transparent;color:rgba(201,169,110,0.6);cursor:pointer;display:none;">↑↓ Sync</button>
+  <button onclick="document.getElementById('setup-banner').style.display='flex'" style="margin-left:8px;font-family:Montserrat,sans-serif;font-size:10px;padding:4px 10px;border:1px solid rgba(255,255,255,0.12);border-radius:4px;background:transparent;color:rgba(255,255,255,0.3);cursor:pointer;" title="Configurar nuvem">☁</button>
+  <button onclick="exportData()" title="Exportar backup JSON" style="margin-left:4px;font-family:Montserrat,sans-serif;font-size:10px;padding:4px 10px;border:1px solid rgba(255,255,255,0.12);border-radius:4px;background:transparent;color:rgba(255,255,255,0.3);cursor:pointer;">⬇ Backup</button>
+  <button onclick="if(confirm('Apagar todos os dados locais?')){localStorage.clear();location.reload();}" style="margin-left:4px;font-family:Montserrat,sans-serif;font-size:10px;padding:4px 10px;border:1px solid rgba(255,255,255,0.1);border-radius:4px;background:transparent;color:rgba(255,255,255,0.2);cursor:pointer;">Resetar</button>
+  <span id="save-indicator" style="font-size:10px;color:rgba(201,169,110,0.5);margin-left:12px;transition:opacity .5s;opacity:0;">✓ salvo</span>
+
+</div>
+
+<div class="app">
+  <div class="sidebar">
+    <div class="nav-section">Menu</div>
+    <div class="nav-item active" onclick="goTo('clientes')"><div class="nav-dot"></div>Clientes</div>
+    <div class="nav-item" onclick="goTo('propostas')"><div class="nav-dot"></div>Propostas</div>
+    <div class="nav-item" onclick="goTo('cadencia')"><div class="nav-dot"></div>Cadência</div>
+    <div class="nav-item" onclick="goTo('agenda')"><div class="nav-dot"></div>Agenda</div>
+    <div class="nav-item" onclick="goTo('pipeline')"><div class="nav-dot"></div>Pipeline</div>
+  </div>
+
+  <div class="main">
+
+    <!-- CLIENTES -->
+    <div id="page-clientes" class="page active">
+      <div class="metrics" id="metrics"></div>
+      <div class="toolbar">
+        <input type="text" id="search" placeholder="Buscar cliente..." oninput="renderList()"/>
+        <select id="fStatus" onchange="renderList()">
+          <option value="">Todos os status</option>
+          <option>Interesse</option><option>Negociação</option><option>Ativo</option><option>Concluído</option><option>Inativo</option>
+        </select>
+        <select id="fOrigem" onchange="renderList()">
+          <option value="">Todas as origens</option>
+          <option>Instagram</option><option>Indicação</option><option>Site</option><option>WhatsApp</option>
+        </select>
+        <button class="btn btn-primary" onclick="openModal('client')">+ Novo cliente</button>
+        <button class="btn" onclick="document.getElementById('wa-import-input').click()" title="Importar conversa exportada do WhatsApp (.txt)" style="border-color:#25D366;color:#25D366;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;margin-right:4px"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.124.558 4.121 1.535 5.851L.057 23.57a.75.75 0 00.916.916l5.752-1.479A11.953 11.953 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.75a9.714 9.714 0 01-4.953-1.355l-.355-.212-3.676.944.974-3.562-.232-.368A9.718 9.718 0 012.25 12C2.25 6.615 6.615 2.25 12 2.25S21.75 6.615 21.75 12 17.385 21.75 12 21.75z"/></svg>
+          Importar conversa
+        </button>
+        <input type="file" id="wa-import-input" accept=".json" style="display:none" onchange="handleWAImport(event)"/>
+      </div>
+      <div class="two-col">
+        <div class="client-list" id="clientList"></div>
+        <div id="detailPanel"></div>
+      </div>
+    </div>
+
+    <!-- PROPOSTAS -->
+    <div id="page-propostas" class="page">
+      <div class="toolbar">
+        <select id="pFilter" onchange="renderPropostas()">
+          <option value="">Todas as propostas</option>
+          <option>Enviada</option><option>Em negociação</option><option>Aceita</option><option>Recusada</option>
+        </select>
+        <button class="btn btn-primary" onclick="openModal('proposta')">+ Nova proposta</button>
+      </div>
+      <div id="propostasView"></div>
+    </div>
+
+    <!-- CADÊNCIA -->
+    <div id="page-cadencia" class="page">
+      <div class="toolbar">
+        <select id="cadCliente" onchange="renderCadencia()" style="flex:1;min-width:200px"></select>
+        <button class="btn btn-primary" onclick="openModal('step')">+ Adicionar etapa</button>
+      </div>
+      <div id="cadenciaView"></div>
+    </div>
+
+    <!-- AGENDA -->
+    <div id="page-agenda" class="page">
+      <div id="agendaView"></div>
+    </div>
+
+    <!-- PIPELINE -->
+    <div id="page-pipeline" class="page">
+      <div class="pipeline" id="pipelineView"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL CLIENTE -->
+<div class="modal-overlay" id="modal-client">
+  <div class="modal">
+    <div class="modal-title" id="mcTitle">Novo cliente</div>
+    <div class="form-grid">
+      <div class="form-field"><label>Nome completo</label><input id="mc-nome" placeholder="Ex: Carlos Mendes"/></div>
+      <div class="form-field"><label>Telefone / WhatsApp</label><input id="mc-tel" placeholder="(12) 99999-0000"/></div>
+      <div class="form-field"><label>E-mail</label><input id="mc-email" placeholder="email@dominio.com"/></div>
+      <div class="form-field"><label>Origem</label><select id="mc-origem"><option>Instagram</option><option>Indicação</option><option>Site</option><option>WhatsApp</option><option>Outro</option></select></div>
+      <div class="form-field"><label>Status</label><select id="mc-status"><option>Interesse</option><option>Negociação</option><option>Ativo</option><option>Concluído</option><option>Inativo</option></select></div>
+      <div class="form-field"><label>Budget (R$)</label><input id="mc-budget" placeholder="1.500.000"/></div>
+      <div class="form-field full"><label>Preferências / Empreendimento</label><input id="mc-pref" placeholder="Ex: Cyrela Landscape, 4 suítes, varanda gourmet"/></div>
+      <div class="form-field full"><label>Observações</label><textarea id="mc-obs" rows="2" placeholder="Notas sobre o cliente..."></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('client')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveClient()">Salvar cliente</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PROPOSTA -->
+<div class="modal-overlay" id="modal-proposta">
+  <div class="modal">
+    <div class="modal-title" id="mpTitle">Nova proposta</div>
+    <div class="form-grid">
+      <div class="form-field full"><label>Cliente</label><select id="mp-cliente"></select></div>
+      <div class="form-field full"><label>Empreendimento / Unidade</label><input id="mp-imovel" placeholder="Ex: Cyrela Landscape — Unidade 304"/></div>
+      <div class="form-field"><label>Valor de tabela (R$)</label><input id="mp-vtab" placeholder="2.100.000"/></div>
+      <div class="form-field"><label>Valor proposto (R$)</label><input id="mp-vprop" placeholder="1.980.000"/></div>
+      <div class="form-field full"><label>Forma de pagamento</label>
+        <select id="mp-pag"><option>Financiamento bancário</option><option>À vista</option><option>FGTS + financiamento</option><option>Parcelado com construtora</option><option>Permuta parcial</option><option>Outro</option></select>
+      </div>
+      <div class="form-field"><label>Entrada (R$)</label><input id="mp-entrada" placeholder="500.000"/></div>
+      <div class="form-field"><label>Parcelas</label><input id="mp-parcelas" placeholder="360x de R$ 6.800"/></div>
+      <div class="form-field"><label>Data da proposta</label><input id="mp-data" type="date"/></div>
+      <div class="form-field"><label>Válida até</label><input id="mp-validade" type="date"/></div>
+      <div class="form-field full"><label>Status</label>
+        <select id="mp-status"><option>Enviada</option><option>Em negociação</option><option>Aceita</option><option>Recusada</option></select>
+      </div>
+      <div class="form-field full"><label>Condições especiais</label><textarea id="mp-cond" rows="2" placeholder="Ex: Inclui 2 vagas, armários planejados, prazo de entrega 18 meses..."></textarea></div>
+      <div class="form-field full"><label>Comissão do corretor (%)</label><input id="mp-com" placeholder="Ex: 1,5 — o valor será calculado automaticamente"/></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('proposta')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveProposta()">Salvar proposta</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ETAPA -->
+<div class="modal-overlay" id="modal-step">
+  <div class="modal">
+    <div class="modal-title">Nova etapa de cadência</div>
+    <div class="form-grid">
+      <div class="form-field full"><label>Cliente</label><select id="ms-cliente"></select></div>
+      <div class="form-field full"><label>Tipo de etapa</label>
+        <select id="ms-tipo"><option>Primeiro contato</option><option>Envio de portfólio</option><option>Agendamento de visita</option><option>Visita ao imóvel</option><option>Follow-up pós-visita</option><option>Envio de proposta</option><option>Negociação de valores</option><option>Documentação</option><option>Reativação</option><option>Outro</option></select>
+      </div>
+      <div class="form-field"><label>Canal</label>
+        <select id="ms-canal"><option>WhatsApp</option><option>Ligação</option><option>E-mail</option><option>Presencial</option><option>Instagram DM</option></select>
+      </div>
+      <div class="form-field"><label>Data prevista</label><input id="ms-data" type="date"/></div>
+      <div class="form-field full"><label>Observação</label><input id="ms-obs" placeholder="Detalhes desta etapa..."/></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('step')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveStep()">Adicionar etapa</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+const toDate = s => {
+  if (!s || s === '' || s === 'null' || s === 'undefined') return null;
+  // Already a Date object
+  if (s instanceof Date) return s;
+  // ISO format YYYY-MM-DD (from input[type=date])
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return new Date(s + 'T00:00:00');
+  // DD/MM/YYYY
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) {
+    const [d,m,y] = s.split('/');
+    return new Date(`${y}-${m}-${d}T00:00:00`);
+  }
+  // Timestamp number
+  if (/^\d+$/.test(String(s))) return new Date(parseInt(s));
+  // Try native parse as fallback
+  const d = new Date(s);
+  return isNaN(d.getTime()) ? null : d;
+};
+const fmtDate = s => {
+  if (!s || s === '' || s === 'undefined' || s === 'null') return '—';
+  const d = toDate(s);
+  if (!d || isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString('pt-BR', {day:'2-digit', month:'short'});
+};
+const diffDays = s => {
+  if (!s || s === '' || s === 'undefined' || s === 'null') return null;
+  const d = toDate(s);
+  if (!d || isNaN(d.getTime())) return null;
+  return Math.round((d - TODAY) / 864e5);
+};
+const todayStr = () => TODAY.toISOString().slice(0,10);
+const offsetDate = n => { const d = new Date(TODAY); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
+const toNum = v => parseFloat(String(v||0).replace(/\./g,'').replace(',','.')) || 0;
+const fmtR = v => v ? 'R$ ' + String(v).replace(/\B(?=(\d{3})+(?!\d))/g,'.') : '—';
+const fmtM = v => { if (!v || v === 0) return 'R$ 0'; if (v >= 1e6) return 'R$ ' + (v/1e6).toFixed(1).replace('.',',') + 'M'; return 'R$ ' + Math.round(v).toLocaleString('pt-BR'); };
+const ini = n => n.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+const AVS = ['#E6F1FB:#0C447C','#E1F5EE:#085041','#FAEEDA:#633806','#EEEDFE:#3C3489','#FAECE7:#993C1D','#FBEAF0:#72243E'];
+const avStyle = i => { const [bg,c] = AVS[i%AVS.length].split(':'); return `background:${bg};color:${c}`; };
+const BADGE_MAP = { Interesse:'b-interesse', Negociação:'b-negociacao', Ativo:'b-ativo', Concluído:'b-concluido', Inativo:'b-inativo', Enviada:'b-enviada', Aceita:'b-aceita', Recusada:'b-recusada', 'Em negociação':'b-emNeg' };
+const bdg = s => `<span class="badge ${BADGE_MAP[s]||'b-ok'}">${s}</span>`;
+const calcCom = (val, pct) => { const v = toNum(val), p = parseFloat(String(pct||0).replace(',','.')); if (!v||!p||isNaN(p)) return '—'; return fmtM(v*p/100); };
+
+let selId = null, editClientId = null, editPropId = null, nextId = 900;
+
+// ======= PERSISTÊNCIA =======
+// ======= CLOUD SYNC =======
+const API_KEY = 'crm_api_url';
+
+function getApiUrl() { return localStorage.getItem(API_KEY) || ''; }
+
+function saveApiUrl() {
+  const url = document.getElementById('api-url-input').value.trim();
+  if (!url) return;
+  localStorage.setItem(API_KEY, url);
+  document.getElementById('setup-banner').style.display = 'none';
+  document.getElementById('sync-btn').style.display = 'inline-block';
+  setSyncStatus('Conectado ✓', '#5DCAA5');
+  syncNow();
+}
+
+function setSyncStatus(msg, color) {
+  const el = document.getElementById('sync-status');
+  if (el) { el.textContent = msg; el.style.color = color || 'rgba(201,169,110,0.6)'; }
+}
+
+async function syncNow() {
+  const url = getApiUrl();
+  if (!url) return;
+  setSyncStatus('Sincronizando…', '#c9a96e');
+  try {
+    const res = await fetch(url + '?action=load');
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    if (data.clients && data.clients.length > 0) clients = data.clients;
+    if (data.steps && data.steps.length > 0) steps = data.steps;
+    if (data.propostas && data.propostas.length > 0) propostas = data.propostas;
+    if (data.nextId && data.nextId > nextId) nextId = data.nextId;
+    saveLocal();
+    renderList();
+    setSyncStatus('↑↓ ' + new Date().toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'}), '#5DCAA5');
+  } catch(e) {
+    setSyncStatus('Erro ao sincronizar', '#E24B4A');
+    console.error('Sync error:', e);
+  }
+}
+
+async function pushToCloud() {
+  const url = getApiUrl();
+  if (!url) return;
+  try {
+    await fetch(url, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'save', data: { clients, steps, propostas, nextId } })
+    });
+    setSyncStatus('Salvo ✓ ' + new Date().toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'}), '#5DCAA5');
+  } catch(e) {
+    setSyncStatus('Salvo local (sem nuvem)', '#c9a96e');
+  }
+}
+
+function saveLocal() {
+  try {
+    localStorage.setItem('crm_clients', JSON.stringify(clients));
+    localStorage.setItem('crm_steps', JSON.stringify(steps));
+    localStorage.setItem('crm_propostas', JSON.stringify(propostas));
+    localStorage.setItem('crm_nextId', String(nextId));
+  } catch(e) { console.warn('Erro ao salvar local:', e); }
+}
+
+let pushTimer = null;
+function saveData() {
+  saveLocal();
+  // Debounce cloud push: wait 1.5s after last change
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => pushToCloud(), 1500);
+  const ind = document.getElementById('save-indicator');
+  if (ind) { ind.style.opacity = '1'; setTimeout(() => ind.style.opacity = '0', 1800); }
+}
+
+function loadData() {
+  try {
+    const c = localStorage.getItem('crm_clients');
+    const s = localStorage.getItem('crm_steps');
+    const p = localStorage.getItem('crm_propostas');
+    const n = localStorage.getItem('crm_nextId');
+    if (c) clients = JSON.parse(c);
+    if (s) steps = JSON.parse(s);
+    if (p) propostas = JSON.parse(p);
+    if (n) nextId = parseInt(n);
+  } catch(e) { console.warn('Erro ao carregar local:', e); }
+  // If API configured, sync from cloud on load
+  const apiUrl = getApiUrl();
+  if (apiUrl) {
+    document.getElementById('sync-btn').style.display = 'inline-block';
+    setSyncStatus('Carregando da nuvem…', '#c9a96e');
+    syncNow();
+  } else {
+    // Show setup banner if never configured
+    const hasData = localStorage.getItem('crm_clients');
+    if (!hasData) document.getElementById('setup-banner').style.display = 'flex';
+  }
+}
+
+function exportData() {
+  const data = JSON.stringify({ clients, steps, propostas, nextId, exportedAt: new Date().toISOString() }, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'nr-leads-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+}
+
+let clients = [
+  {id:1,nome:'Rafael Monteiro',tel:'(12) 99812-3344',email:'rafael.m@email.com',origem:'Instagram',status:'Negociação',budget:'2.200.000',pref:'Cyrela Landscape, 4 suítes, varanda gourmet',obs:'Muito interessado, aguarda proposta formal. Visita realizada no stand.',at:['Contato via Instagram — perfil verificado','Visita ao stand agendada','Proposta enviada por WhatsApp']},
+  {id:2,nome:'Isabela Fonseca',tel:'(12) 98765-4321',email:'isa.fonseca@gmail.com',origem:'Indicação',status:'Ativo',budget:'1.800.000',pref:'Condomínio com clube completo, 3 suítes',obs:'Indicação da cliente Camila Rocha. Prioriza lazer.',at:['Indicação recebida de Camila Rocha','Reunião presencial realizada']},
+  {id:3,nome:'Gustavo Almeida',tel:'(12) 99001-7788',email:'gustavo@empresa.com.br',origem:'Site',status:'Interesse',budget:'3.500.000',pref:'Casa em condomínio fechado, mínimo 500m²',obs:'Empresário, busca imóvel para família. Perfil exigente.',at:['Lead captado pelo site']},
+  {id:4,nome:'Patrícia Vieira',tel:'(12) 97823-9900',email:'pat.vieira@outlook.com',origem:'WhatsApp',status:'Concluído',budget:'1.600.000',pref:'Apartamento alto padrão, 3 suítes',obs:'Venda concluída — Residencial Gran Reserva',at:['Contato inicial WhatsApp','3 visitas realizadas','Escritura assinada']},
+  {id:5,nome:'Thiago Barbosa',tel:'(12) 99345-2211',email:'t.barbosa@gmail.com',origem:'Instagram',status:'Inativo',budget:'1.200.000',pref:'Sobrado em condomínio',obs:'Perdeu interesse após 2 meses. Tentar reativação.',at:['Interesse inicial via stories','Sem retorno após follow-up']},
+];
+
+let steps = [
+  {id:101,cId:1,tipo:'Envio de proposta',canal:'WhatsApp',data:offsetDate(-5),obs:'Proposta formal com simulação financeira',done:true},
+  {id:102,cId:1,tipo:'Negociação de valores',canal:'Ligação',data:offsetDate(0),obs:'Discutir condições de pagamento',done:false},
+  {id:103,cId:1,tipo:'Documentação',canal:'Presencial',data:offsetDate(7),obs:'Reunião para assinar documentos',done:false},
+  {id:201,cId:2,tipo:'Primeiro contato',canal:'WhatsApp',data:offsetDate(-10),obs:'Apresentação inicial',done:true},
+  {id:202,cId:2,tipo:'Envio de portfólio',canal:'E-mail',data:offsetDate(-7),obs:'Portfolio alto padrão Vale do Paraíba',done:true},
+  {id:203,cId:2,tipo:'Agendamento de visita',canal:'WhatsApp',data:offsetDate(-2),obs:'Visita ao empreendimento',done:false},
+  {id:301,cId:3,tipo:'Primeiro contato',canal:'Instagram DM',data:offsetDate(-1),obs:'Lead novo captado pelo site',done:false},
+  {id:302,cId:3,tipo:'Envio de portfólio',canal:'WhatsApp',data:offsetDate(3),obs:'Enviar seleção de casas em condomínio',done:false},
+];
+
+let propostas = [
+  {id:801,cId:1,imovel:'Cyrela Landscape — Unidade 304',vtab:'2.100.000',vprop:'1.980.000',pag:'Financiamento bancário',entrada:'500.000',parcelas:'360x de R$ 6.800',data:offsetDate(-3),validade:offsetDate(12),status:'Em negociação',cond:'2 vagas de garagem, armários planejados na cozinha. Entrega prevista: 18 meses.',com:'1,5'},
+  {id:802,cId:4,imovel:'Gran Reserva — Unidade 201',vtab:'1.650.000',vprop:'1.600.000',pag:'FGTS + financiamento',entrada:'320.000',parcelas:'240x de R$ 5.400',data:offsetDate(-30),validade:offsetDate(-20),status:'Aceita',cond:'Entrega em 18 meses. 1 vaga de garagem coberta.',com:'2'},
+];
+
+// ======= NAVIGATION =======
+function goTo(tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => { if (n.textContent.trim().toLowerCase() === tab) n.classList.add('active'); });
+  if (tab === 'propostas') renderPropostas();
+  if (tab === 'cadencia') renderCadencia();
+  if (tab === 'agenda') renderAgenda();
+  if (tab === 'pipeline') renderPipeline();
+}
+
+// ======= METRICS =======
+function renderMetrics() {
+  const neg = clients.filter(c => c.status === 'Negociação').length;
+  const pend = steps.filter(s => !s.done && diffDays(s.data) <= 0).length;
+  const vAtiv = propostas.filter(p => p.status === 'Enviada' || p.status === 'Em negociação').reduce((s,p) => s + toNum(p.vprop), 0);
+  const comEst = propostas.reduce((s,p) => s + toNum(p.vprop) * (parseFloat(String(p.com||0).replace(',','.')) || 0) / 100, 0);
+  document.getElementById('metrics').innerHTML = `
+    <div class="metric"><div class="metric-label">Total de clientes</div><div class="metric-value">${clients.length}</div></div>
+    <div class="metric"><div class="metric-label">Em negociação</div><div class="metric-value gold">${neg}</div></div>
+    <div class="metric"><div class="metric-label">Tarefas pendentes</div><div class="metric-value ${pend ? 'red' : ''}">${pend}</div></div>
+    <div class="metric"><div class="metric-label">Propostas ativas</div><div class="metric-value green" style="font-size:${vAtiv>=1e6?'18px':'26px'}">${fmtM(vAtiv)}</div></div>`;
+}
+
+// ======= CLIENT LIST =======
+function renderList() {
+  const q = (document.getElementById('search').value || '').toLowerCase();
+  const fs = document.getElementById('fStatus').value;
+  const fo = document.getElementById('fOrigem').value;
+  const list = clients.filter(c => {
+    if (q && !c.nome.toLowerCase().includes(q) && !(c.pref||'').toLowerCase().includes(q)) return false;
+    if (fs && c.status !== fs) return false;
+    if (fo && c.origem !== fo) return false;
+    return true;
+  });
+  document.getElementById('clientList').innerHTML = list.map((c, i) => {
+    const pend = steps.filter(s => s.cId === c.id && !s.done);
+    const ov = pend.filter(s => diffDays(s.data) < 0).length;
+    const tod = pend.filter(s => diffDays(s.data) === 0).length;
+    const pp = propostas.filter(p => p.cId === c.id && (p.status === 'Enviada' || p.status === 'Em negociação')).length;
+    let tb = '';
+    if (ov) tb = `<span class="badge b-atrasado">${ov} atrasada${ov>1?'s':''}</span>`;
+    else if (tod) tb = `<span class="badge b-hoje">hoje</span>`;
+    else if (pend.length) tb = `<span class="badge b-ok">${pend.length} pend.</span>`;
+    return `<div class="client-card${selId === c.id ? ' selected' : ''}" onclick="selectClient(${c.id})">
+      <div class="card-header">
+        <div class="avatar" style="${avStyle(i)}">${ini(c.nome)}</div>
+        <div style="flex:1;min-width:0">
+          <div class="card-name">${c.nome}</div>
+          <div class="card-sub">${c.origem} · ${c.tel||'—'} ${c.tel ? `<a href="https://wa.me/55${c.tel.replace(/\D/g,'')}" target="_blank" onclick="event.stopPropagation()" title="WhatsApp" style="color:#25D366;font-weight:600;text-decoration:none;margin-left:2px;">↗</a>` : ''}</div>
+        </div>
+      </div>
+      <div class="card-meta">
+        ${bdg(c.status)} ${tb} ${pp ? `<span class="badge b-enviada">${pp} prop.</span>` : ''}
+        <span style="font-size:11px;font-weight:600;color:var(--text);margin-left:auto">${c.budget ? 'R$ '+c.budget : ''}</span>
+      </div>
+    </div>`;
+  }).join('');
+  renderMetrics();
+}
+
+// ======= SELECT CLIENT =======
+function selectClient(id) {
+  selId = id;
+  const c = clients.find(x => x.id === id);
+  const ci = clients.indexOf(c);
+  renderList();
+  const cSteps = steps.filter(s => s.cId === id).sort((a,b) => (a.data||'').localeCompare(b.data||''));
+  const cProps = propostas.filter(p => p.cId === id).sort((a,b) => (b.data||'').localeCompare(a.data||''));
+
+  const stepsHtml = cSteps.length ? cSteps.map(s => {
+    const dv = diffDays(s.data);
+    let cls = s.done ? 'done' : dv < 0 ? 'overdue' : dv === 0 ? 'today' : '';
+    let dl = fmtDate(s.data);
+    if (!s.done && dv !== null) { if (dv < 0) dl += ` <span style="color:var(--red);font-size:10px">(${Math.abs(dv)}d atrasado)</span>`; else if (dv === 0) dl += ` <span style="color:var(--amber);font-size:10px">(hoje)</span>`; else dl += ` <span style="color:var(--text3);font-size:10px">(em ${dv}d)</span>`; }
+    return `<div class="step ${cls}">
+      <div class="chk${s.done?' on':''}" onclick="toggleStep(${s.id},${id})">${s.done?'✓':''}</div>
+      <div class="step-info">
+        <div class="step-title">${s.tipo} <span style="font-size:10px;color:var(--text3);font-weight:400">· ${s.canal}</span></div>
+        ${s.obs ? `<div class="step-desc">${s.obs}</div>` : ''}
+        <div class="step-date">${dl}</div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="deleteStep(${s.id},${id})" style="margin-left:auto;align-self:flex-start">×</button>
+    </div>`;
+  }).join('') : `<div style="font-size:12px;color:var(--text3);padding:6px 0">Sem etapas cadastradas.</div>`;
+
+  const propsHtml = cProps.length ? cProps.map(p => propCardHtml(p, false)).join('') : `<div style="font-size:12px;color:var(--text3);padding:6px 0">Nenhuma proposta cadastrada.</div>`;
+
+  document.getElementById('detailPanel').innerHTML = `
+    <div class="detail-panel">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:.8rem">
+        <div class="avatar" style="${avStyle(ci)};width:42px;height:42px;font-size:16px">${ini(c.nome)}</div>
+        <div style="flex:1">
+          <div style="font-family:'Cormorant Garamond',serif;font-weight:600;font-size:16px;color:var(--text)">${c.nome}</div>
+          <div style="font-size:11px;color:var(--text2)">${c.origem} · ${bdg(c.status)}</div>
+        </div>
+        <button class="btn btn-sm" onclick="editClient(${c.id})">Editar</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteClient(${c.id})">×</button>
+      </div>
+      <div class="two-grid">
+        <div><div class="field-label">Telefone</div><div style="display:flex;align-items:center;gap:8px">
+          <div class="field-value">${c.tel||'—'}</div>
+          ${c.tel ? `<a href="https://wa.me/55${c.tel.replace(/\D/g,'')}" target="_blank" title="Abrir WhatsApp" style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:4px;background:#25D366;color:#fff;font-size:10px;font-weight:600;text-decoration:none;font-family:'Montserrat',sans-serif;letter-spacing:0.04em;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.124.558 4.121 1.535 5.851L.057 23.57a.75.75 0 00.916.916l5.752-1.479A11.953 11.953 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.75a9.714 9.714 0 01-4.953-1.355l-.355-.212-3.676.944.974-3.562-.232-.368A9.718 9.718 0 012.25 12C2.25 6.615 6.615 2.25 12 2.25S21.75 6.615 21.75 12 17.385 21.75 12 21.75z"/></svg>
+            WhatsApp
+          </a>` : ''}
+        </div></div>
+        <div><div class="field-label">Budget</div><div class="field-value">${c.budget?'R$ '+c.budget:'—'}</div></div>
+        <div style="grid-column:1/-1"><div class="field-label">Preferências</div><div class="field-value">${c.pref||'—'}</div></div>
+        ${c.obs ? `<div style="grid-column:1/-1"><div class="field-label">Observações</div><div class="field-value">${c.obs}</div></div>` : ''}
+      </div>
+      <div class="divider"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div class="section-label">Propostas</div>
+        <button class="btn btn-gold btn-sm" onclick="openPropostaFor(${c.id})">+ Nova proposta</button>
+      </div>
+      ${propsHtml}
+      <div class="divider"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div class="section-label">Cadência de atendimento</div>
+        <button class="btn btn-sm" onclick="openStepFor(${c.id})">+ Etapa</button>
+      </div>
+      ${stepsHtml}
+      <div class="divider"></div>
+      <div class="section-label" style="margin-bottom:7px">Histórico de atividades</div>
+      ${(c.at||[]).map(a => `<div class="activity-item"><div class="activity-dot"></div><div class="activity-text">${a}</div></div>`).join('')}
+      <div class="hist-input">
+        <input type="text" id="noteInput-${c.id}" placeholder="Registrar nova atividade..."/>
+        <button class="btn btn-sm" onclick="addNote(${c.id})">+ Registrar</button>
+      </div>
+    </div>`;
+}
+
+function toggleStep(sid, cid) { const s = steps.find(x => x.id === sid); if (s) s.done = !s.done; saveData(); selectClient(cid); renderMetrics(); }
+function deleteStep(sid, cid) { steps = steps.filter(x => x.id !== sid); saveData(); selectClient(cid); renderMetrics(); }
+function addNote(id) { const inp = document.getElementById('noteInput-' + id); const v = inp.value.trim(); if (!v) return; const c = clients.find(x => x.id === id); (c.at = c.at||[]).push(v); inp.value = ''; saveData(); selectClient(id); }
+function deleteClient(id) { if (!confirm('Remover este cliente e todos os seus dados?')) return; clients = clients.filter(x => x.id !== id); steps = steps.filter(x => x.cId !== id); propostas = propostas.filter(x => x.cId !== id); selId = null; document.getElementById('detailPanel').innerHTML = ''; saveData(); renderList(); }
+
+// ======= PROP CARD =======
+function propCardHtml(p, showClient) {
+  const c = clients.find(x => x.id === p.cId) || { nome: '—' };
+  const venc = p.validade && diffDays(p.validade) < 0 && p.status !== 'Aceita' && p.status !== 'Recusada';
+  const desc = p.vtab && p.vprop ? Math.round((toNum(p.vtab) - toNum(p.vprop)) / toNum(p.vtab) * 100) : 0;
+  const com = calcCom(p.vprop, p.com);
+  return `<div class="pcard ${p.status==='Aceita'?'aceita':p.status==='Recusada'?'recusada':''}">
+    <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:10px">
+      <div style="flex:1">
+        ${showClient ? `<div style="font-size:11px;color:var(--text2);margin-bottom:2px">${c.nome}</div>` : ''}
+        <div style="font-family:'Cormorant Garamond',serif;font-weight:600;font-size:15px;color:var(--text)">${p.imovel||'—'}</div>
+      </div>
+      <div style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end">
+        ${bdg(p.status)}
+        ${venc ? '<span class="badge b-atrasado">vencida</span>' : ''}
+        ${desc > 0 && p.status !== 'Recusada' ? `<span class="badge b-hoje">-${desc}%</span>` : ''}
+      </div>
+    </div>
+    <div class="p3">
+      <div class="pcell"><div class="lbl">Valor proposto</div><div class="val">${fmtR(p.vprop)}</div></div>
+      <div class="pcell"><div class="lbl">Entrada</div><div class="val sm">${fmtR(p.entrada)}</div></div>
+      <div class="pcell"><div class="lbl">Comissão est.</div><div class="val green">${com}</div></div>
+    </div>
+    <div class="p2">
+      <div class="pcell"><div class="lbl">Pagamento</div><div class="val sm">${p.pag||'—'}</div></div>
+      <div class="pcell"><div class="lbl">Parcelas</div><div class="val sm">${p.parcelas||'—'}</div></div>
+      <div class="pcell"><div class="lbl">Data</div><div class="val sm">${fmtDate(p.data)}</div></div>
+      <div class="pcell"><div class="lbl">Válida até</div><div class="val sm" style="${venc?'color:var(--red)':''}">${fmtDate(p.validade)}</div></div>
+    </div>
+    ${p.cond ? `<div class="pcard-cond">${p.cond}</div>` : ''}
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      ${p.status !== 'Aceita' && p.status !== 'Recusada' ? `
+        <button class="btn btn-sm" onclick="updProp(${p.id},'Aceita')">Aceitar</button>
+        <button class="btn btn-sm" onclick="updProp(${p.id},'Em negociação')">Em negociação</button>
+        <button class="btn btn-danger btn-sm" onclick="updProp(${p.id},'Recusada')">Recusar</button>` : ''}
+      <button class="btn btn-sm" onclick="editProposta(${p.id})">Editar</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteProp(${p.id})">×</button>
+    </div>
+  </div>`;
+}
+
+function updProp(pid, st) { const p = propostas.find(x => x.id === pid); if (p) p.status = st; saveData(); renderPropostas(); if (selId) selectClient(selId); renderMetrics(); }
+function deleteProp(pid) { if (!confirm('Remover esta proposta?')) return; propostas = propostas.filter(x => x.id !== pid); saveData(); renderPropostas(); if (selId) selectClient(selId); renderMetrics(); }
+
+// ======= PROPOSTAS PAGE =======
+function renderPropostas() {
+  const f = document.getElementById('pFilter').value;
+  const list = propostas.filter(p => !f || p.status === f).sort((a,b) => (b.data||'').localeCompare(a.data||''));
+  const vAce = propostas.filter(p => p.status === 'Aceita').reduce((s,p) => s + toNum(p.vprop), 0);
+  const cTot = propostas.reduce((s,p) => s + toNum(p.vprop) * (parseFloat(String(p.com||0).replace(',','.')) || 0) / 100, 0);
+  let html = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.5rem">
+    <div class="metric"><div class="metric-label">Total de propostas</div><div class="metric-value">${propostas.length}</div></div>
+    <div class="metric"><div class="metric-label">Volume aceito</div><div class="metric-value green" style="font-size:${vAce>=1e6?'18px':'26px'}">${fmtM(vAce)}</div></div>
+    <div class="metric"><div class="metric-label">Comissão estimada</div><div class="metric-value gold" style="font-size:${cTot>=1e6?'18px':'26px'}">${fmtM(cTot)}</div></div>
+  </div>`;
+  html += list.length ? list.map(p => propCardHtml(p, true)).join('') : `<div style="font-size:13px;color:var(--text3);padding:1rem 0">Nenhuma proposta encontrada.</div>`;
+  document.getElementById('propostasView').innerHTML = html;
+}
+
+// ======= CADÊNCIA PAGE =======
+function renderCadencia() {
+  const sel = document.getElementById('cadCliente');
+  const cv = sel.value;
+  sel.innerHTML = clients.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+  if (cv && clients.find(c => c.id == cv)) sel.value = cv;
+  const cid = parseInt(sel.value);
+  const cSteps = steps.filter(s => s.cId === cid).sort((a,b) => (a.data||'').localeCompare(b.data||''));
+  const done = cSteps.filter(s => s.done).length, total = cSteps.length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  let html = `<div class="progress-bar-wrap">
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div style="font-size:12px;color:var(--text2);white-space:nowrap">${done}/${total} concluídas</div>
+  </div>`;
+  if (!cSteps.length) html += `<div style="font-size:13px;color:var(--text3);padding:.5rem 0">Sem etapas. Clique em "+ Adicionar etapa".</div>`;
+  else cSteps.forEach((s, i) => {
+    const dv = diffDays(s.data);
+    let cls = s.done ? 'done' : dv < 0 ? 'overdue' : dv === 0 ? 'today' : '';
+    let dl = fmtDate(s.data);
+    if (!s.done && dv !== null) { if (dv < 0) dl += ` · <span style="color:var(--red)">${Math.abs(dv)}d atrasado</span>`; else if (dv === 0) dl += ` · <span style="color:var(--amber)">hoje</span>`; else dl += ` · em ${dv}d`; }
+    html += `<div class="step ${cls}">
+      <div class="chk${s.done?' on':''}" onclick="toggleStep2(${s.id})">${s.done?'✓':''}</div>
+      <div class="step-num${s.done?' done':''}">${i+1}</div>
+      <div class="step-info">
+        <div class="step-title">${s.tipo} <span style="font-size:10px;color:var(--text3);font-weight:400">· ${s.canal}</span></div>
+        ${s.obs ? `<div class="step-desc">${s.obs}</div>` : ''}
+        <div class="step-date">${dl}</div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="deleteStep2(${s.id})" style="margin-left:auto">×</button>
+    </div>`;
+  });
+  document.getElementById('cadenciaView').innerHTML = html;
+}
+function toggleStep2(sid) { const s = steps.find(x => x.id === sid); if (s) s.done = !s.done; saveData(); renderCadencia(); renderMetrics(); }
+function deleteStep2(sid) { steps = steps.filter(x => x.id !== sid); saveData(); renderCadencia(); renderMetrics(); }
+
+// ======= AGENDA =======
+function renderAgenda() {
+  const all = steps.filter(s => !s.done && s.data).sort((a,b) => a.data.localeCompare(b.data));
+  const ov = all.filter(s => diffDays(s.data) < 0);
+  const tod = all.filter(s => diffDays(s.data) === 0);
+  const up = all.filter(s => diffDays(s.data) > 0);
+  const iHtml = s => {
+    const c = clients.find(x => x.id === s.cId) || { nome: '—' };
+    const d = toDate(s.data), dv = diffDays(s.data);
+    return `<div class="agenda-item ${dv<0?'overdue':dv===0?'today':''}">
+      <div class="adate"><div class="aday">${d.getDate()}</div><div class="amon">${d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')}</div></div>
+      <div class="agenda-body">
+        <div class="agenda-title">${s.tipo} · ${s.canal}</div>
+        <div class="agenda-sub">${c.nome}${s.obs?' — '+s.obs:''}</div>
+      </div>
+      <button class="btn btn-sm" onclick="markDone(${s.id})">Concluir</button>
+    </div>`;
+  };
+  let html = '';
+  if (ov.length) html += `<div class="section-header" style="color:var(--red)">Atrasadas (${ov.length})</div>${ov.map(iHtml).join('')}`;
+  if (tod.length) html += `<div class="section-header" style="color:var(--amber)">Hoje (${tod.length})</div>${tod.map(iHtml).join('')}`;
+  if (up.length) html += `<div class="section-header" style="color:var(--text3)">Próximas</div>${up.map(iHtml).join('')}`;
+  if (!all.length) html = `<div style="font-size:13px;color:var(--text3);padding:1rem 0">Nenhum atendimento pendente.</div>`;
+  document.getElementById('agendaView').innerHTML = html;
+}
+function markDone(sid) { const s = steps.find(x => x.id === sid); if (s) s.done = true; saveData(); renderAgenda(); renderMetrics(); }
+
+// ======= PIPELINE =======
+function renderPipeline() {
+  const stages = ['Interesse','Negociação','Ativo','Concluído','Inativo'];
+  const colors = { Interesse:'#185fa5', Negociação:'#ba7517', Ativo:'#3b6d11', Concluído:'#0f6e56', Inativo:'#5f5e5a' };
+  document.getElementById('pipelineView').innerHTML = stages.map(s => {
+    const g = clients.filter(c => c.status === s);
+    return `<div class="pcol">
+      <div class="pcol-header" style="color:${colors[s]};border-color:${colors[s]}">${s} <span style="font-weight:400;opacity:.6">${g.length}</span></div>
+      ${g.map(c => {
+        const pend = steps.filter(x => x.cId === c.id && !x.done).length;
+        const ov = steps.filter(x => x.cId === c.id && !x.done && diffDays(x.data) < 0).length;
+        const pp = propostas.filter(x => x.cId === c.id && (x.status === 'Enviada' || x.status === 'Em negociação')).length;
+        return `<div class="pcol-card" onclick="goTo('clientes');setTimeout(()=>selectClient(${c.id}),60)">
+          <div class="pcol-name">${c.nome}</div>
+          <div class="pcol-val">${c.budget ? 'R$ '+c.budget : c.origem}</div>
+          ${pp ? `<div class="pcol-flag" style="color:var(--green)">${pp} proposta${pp>1?'s':''}</div>` : ''}
+          ${pend ? `<div class="pcol-flag" style="color:${ov?'var(--red)':'var(--text3)'}">${ov ? ov+'× atrasada' : pend+'× pendente'}</div>` : ''}
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+}
+
+// ======= MODALS =======
+function openModal(type) {
+  if (type === 'client') {
+    editClientId = null;
+    document.getElementById('mcTitle').textContent = 'Novo cliente';
+    ['mc-nome','mc-tel','mc-email','mc-budget','mc-pref','mc-obs'].forEach(f => document.getElementById(f).value = '');
+    document.getElementById('modal-client').classList.add('open');
+  } else if (type === 'proposta') {
+    editPropId = null;
+    document.getElementById('mpTitle').textContent = 'Nova proposta';
+    const sel = document.getElementById('mp-cliente');
+    sel.innerHTML = clients.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+    if (selId) sel.value = selId;
+    ['mp-imovel','mp-vtab','mp-vprop','mp-entrada','mp-parcelas','mp-cond','mp-com'].forEach(f => document.getElementById(f).value = '');
+    document.getElementById('mp-data').value = todayStr();
+    document.getElementById('mp-validade').value = offsetDate(15);
+    document.getElementById('mp-status').value = 'Enviada';
+    document.getElementById('mp-pag').value = 'Financiamento bancário';
+    document.getElementById('modal-proposta').classList.add('open');
+  } else if (type === 'step') {
+    const sel = document.getElementById('ms-cliente');
+    sel.innerHTML = clients.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+    if (selId) sel.value = selId;
+    document.getElementById('ms-data').value = todayStr();
+    document.getElementById('ms-obs').value = '';
+    document.getElementById('modal-step').classList.add('open');
+  }
+}
+function openPropostaFor(cid) { openModal('proposta'); document.getElementById('mp-cliente').value = cid; }
+function openStepFor(cid) { openModal('step'); document.getElementById('ms-cliente').value = cid; }
+function closeModal(type) { document.getElementById('modal-' + type).classList.remove('open'); }
+
+function saveClient() {
+  const nome = document.getElementById('mc-nome').value.trim();
+  if (!nome) return;
+  const obj = { nome, tel: document.getElementById('mc-tel').value, email: document.getElementById('mc-email').value, origem: document.getElementById('mc-origem').value, status: document.getElementById('mc-status').value, budget: document.getElementById('mc-budget').value, pref: document.getElementById('mc-pref').value, obs: document.getElementById('mc-obs').value };
+  if (editClientId) { Object.assign(clients.find(x => x.id === editClientId), obj); }
+  else { clients.push({ id: ++nextId, ...obj, at: ['Cliente cadastrado'] }); }
+  closeModal('client'); saveData(); renderList();
+  if (editClientId) selectClient(editClientId);
+  editClientId = null;
+}
+function editClient(id) {
+  editClientId = id;
+  const c = clients.find(x => x.id === id);
+  document.getElementById('mcTitle').textContent = 'Editar cliente';
+  document.getElementById('mc-nome').value = c.nome||''; document.getElementById('mc-tel').value = c.tel||'';
+  document.getElementById('mc-email').value = c.email||''; document.getElementById('mc-obs').value = c.obs||'';
+  document.getElementById('mc-pref').value = c.pref||''; document.getElementById('mc-budget').value = c.budget||'';
+  document.getElementById('mc-origem').value = c.origem||'Instagram'; document.getElementById('mc-status').value = c.status||'Interesse';
+  document.getElementById('modal-client').classList.add('open');
+}
+
+function saveProposta() {
+  const cid = parseInt(document.getElementById('mp-cliente').value);
+  const obj = { cId: cid, imovel: document.getElementById('mp-imovel').value, vtab: document.getElementById('mp-vtab').value, vprop: document.getElementById('mp-vprop').value, pag: document.getElementById('mp-pag').value, entrada: document.getElementById('mp-entrada').value, parcelas: document.getElementById('mp-parcelas').value, data: document.getElementById('mp-data').value, validade: document.getElementById('mp-validade').value, status: document.getElementById('mp-status').value, cond: document.getElementById('mp-cond').value, com: document.getElementById('mp-com').value };
+  if (editPropId) { Object.assign(propostas.find(x => x.id === editPropId), obj); }
+  else { propostas.push({ id: ++nextId, ...obj }); }
+  closeModal('proposta'); saveData(); renderPropostas();
+  if (selId === cid) selectClient(cid);
+  renderMetrics(); editPropId = null;
+}
+function editProposta(pid) {
+  editPropId = pid;
+  const p = propostas.find(x => x.id === pid);
+  document.getElementById('mpTitle').textContent = 'Editar proposta';
+  const sel = document.getElementById('mp-cliente');
+  sel.innerHTML = clients.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+  sel.value = p.cId;
+  document.getElementById('mp-imovel').value = p.imovel||''; document.getElementById('mp-vtab').value = p.vtab||'';
+  document.getElementById('mp-vprop').value = p.vprop||''; document.getElementById('mp-pag').value = p.pag||'Financiamento bancário';
+  document.getElementById('mp-entrada').value = p.entrada||''; document.getElementById('mp-parcelas').value = p.parcelas||'';
+  document.getElementById('mp-data').value = p.data||todayStr(); document.getElementById('mp-validade').value = p.validade||offsetDate(15);
+  document.getElementById('mp-status').value = p.status||'Enviada'; document.getElementById('mp-cond').value = p.cond||''; document.getElementById('mp-com').value = p.com||'';
+  document.getElementById('modal-proposta').classList.add('open');
+}
+
+function saveStep() {
+  const cid = parseInt(document.getElementById('ms-cliente').value);
+  steps.push({ id: ++nextId, cId: cid, tipo: document.getElementById('ms-tipo').value, canal: document.getElementById('ms-canal').value, data: document.getElementById('ms-data').value, obs: document.getElementById('ms-obs').value, done: false });
+  closeModal('step');
+  saveData();
+  if (selId === cid) selectClient(cid);
+  renderMetrics();
+}
+
+
+// ======= IMPORTAR WHATSAPP =======
+async function handleWAImport(event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  const errEl = document.getElementById('wa-error');
+  try {
+    const text = await file.text();
+    const p = JSON.parse(text);
+    document.getElementById('wa-nome').value = p.nome || '';
+    document.getElementById('wa-tel').value  = p.tel  || '';
+    document.getElementById('wa-pref').value = p.pref || '';
+    document.getElementById('wa-obs').value  = p.obs  || '';
+    document.getElementById('wa-at').value   = p.at   || 'Primeiro contato via WhatsApp';
+    if (p.origem) document.getElementById('wa-origem').value = p.origem;
+    if (p.status) document.getElementById('wa-status').value = p.status;
+    errEl.style.display = 'none';
+    document.getElementById('modal-wa').classList.add('open');
+  } catch(e) {
+    alert('Arquivo inválido. Selecione o arquivo .json gerado pelo Claude.');
+  }
+}
+
+function saveFromWA() {
+  const nome = document.getElementById('wa-nome').value.trim();
+  if (!nome) { alert('Informe o nome do cliente.'); return; }
+  const at = document.getElementById('wa-at').value.trim();
+  clients.push({
+    id: ++nextId,
+    nome,
+    tel:     document.getElementById('wa-tel').value.trim(),
+    email:   '',
+    origem:  document.getElementById('wa-origem').value,
+    status:  document.getElementById('wa-status').value,
+    budget:  '',
+    pref:    document.getElementById('wa-pref').value.trim(),
+    obs:     document.getElementById('wa-obs').value.trim(),
+    at:      at ? [at] : ['Primeiro contato via WhatsApp']
+  });
+  saveData();
+  closeModal('wa');
+  renderList();
+  // Auto-select the new client
+  selectClient(nextId);
+}
+
+// Init
+loadData();
+renderList();
+</script>
+
+<!-- MODAL IMPORTAR WHATSAPP -->
+<div class="modal-overlay" id="modal-wa">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-title">Novo lead — revisão</div>
+    <div id="wa-error" style="display:none;color:var(--red);font-size:12px;margin-bottom:1rem;padding:8px 10px;background:var(--red-bg);border-radius:var(--radius-sm)"></div>
+    <div class="form-grid">
+      <div class="form-field"><label>Nome</label><input id="wa-nome"/></div>
+      <div class="form-field"><label>Telefone</label><input id="wa-tel"/></div>
+      <div class="form-field"><label>Origem</label><select id="wa-origem"><option>WhatsApp</option><option>Instagram</option><option>Indicação</option><option>Site</option><option>Outro</option></select></div>
+      <div class="form-field"><label>Status</label><select id="wa-status"><option>Interesse</option><option>Negociação</option><option>Ativo</option></select></div>
+      <div class="form-field full"><label>Preferências / Interesse</label><input id="wa-pref"/></div>
+      <div class="form-field full"><label>Observações</label><textarea id="wa-obs" rows="2"></textarea></div>
+      <div class="form-field full"><label>Primeira atividade</label><input id="wa-at"/></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('wa')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveFromWA()">✓ Criar cliente</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

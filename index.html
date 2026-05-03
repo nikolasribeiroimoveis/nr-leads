@@ -232,7 +232,12 @@ body { font-family: 'Montserrat', sans-serif; background: var(--bg); color: var(
   <span id="sync-status" style="font-size:10px;color:rgba(201,169,110,0.6);margin-left:12px;"></span>
   <button id="sync-btn" onclick="syncNow()" title="Sincronizar com Google Sheets" style="margin-left:8px;font-family:Montserrat,sans-serif;font-size:10px;padding:4px 10px;border:1px solid rgba(201,169,110,0.3);border-radius:4px;background:transparent;color:rgba(201,169,110,0.6);cursor:pointer;display:none;">↑↓ Sync</button>
   <button onclick="document.getElementById('setup-banner').style.display='flex'" style="margin-left:8px;font-family:Montserrat,sans-serif;font-size:10px;padding:4px 10px;border:1px solid rgba(255,255,255,0.12);border-radius:4px;background:transparent;color:rgba(255,255,255,0.3);cursor:pointer;" title="Configurar nuvem">☁</button>
-  <button onclick="exportData()" title="Exportar backup JSON" style="margin-left:4px;font-family:Montserrat,sans-serif;font-size:10px;padding:4px 10px;border:1px solid rgba(255,255,255,0.12);border-radius:4px;background:transparent;color:rgba(255,255,255,0.3);cursor:pointer;">⬇ Backup</button>
+  <button onclick="document.getElementById('restore-input').click()" title="Restaurar backup JSON" style="margin-left:4px;font-family:Montserrat,sans-serif;font-size:10px;padding:4px 10px;border:1px solid rgba(201,168,76,0.3);border-radius:4px;background:transparent;color:rgba(201,168,76,0.7);cursor:pointer;">⬆ Restaurar</button>
+  <input type="file" id="restore-input" accept=".json" style="display:none" onchange="restoreBackup(event)"/>
+  <button onclick="exportExcel()" title="Exportar planilha Excel atualizada" style="margin-left:4px;font-family:Montserrat,sans-serif;font-size:10px;padding:4px 10px;border:1px solid rgba(201,168,76,0.3);border-radius:4px;background:transparent;color:rgba(201,168,76,0.6);cursor:pointer;">⬇ Excel</button>
+  <button onclick="exportData()" title="Exportar backup JSON" style="margin-left:4px;font-family:Montserrat,sans-serif;font-size:10px;padding:4px 10px;border:1px solid rgba(255,255,255,0.12);border-radius:4px;background:transparent;color:rgba(255,255,255,0.3);cursor:pointer;">⬇ JSON</button>
+  <button onclick="document.getElementById('import-input').click()" title="Importar planilha Excel ou backup JSON" style="margin-left:4px;font-family:Montserrat,sans-serif;font-size:10px;padding:4px 10px;border:1px solid rgba(201,168,76,0.3);border-radius:4px;background:transparent;color:rgba(201,168,76,0.6);cursor:pointer;">⬆ Importar</button>
+  <input type="file" id="import-input" accept=".xlsx,.xls,.json" style="display:none" onchange="handleImport(event)"/>
   <button onclick="if(confirm('Apagar todos os dados locais?')){localStorage.clear();location.reload();}" style="margin-left:4px;font-family:Montserrat,sans-serif;font-size:10px;padding:4px 10px;border:1px solid rgba(255,255,255,0.1);border-radius:4px;background:transparent;color:rgba(255,255,255,0.2);cursor:pointer;">Resetar</button>
   <span id="save-indicator" style="font-size:10px;color:rgba(201,169,110,0.5);margin-left:12px;transition:opacity .5s;opacity:0;">✓ salvo</span>
 
@@ -425,7 +430,7 @@ const BADGE_MAP = { Interesse:'b-interesse', Negociação:'b-negociacao', Ativo:
 const bdg = s => `<span class="badge ${BADGE_MAP[s]||'b-ok'}">${s}</span>`;
 const calcCom = (val, pct) => { const v = toNum(val), p = parseFloat(String(pct||0).replace(',','.')); if (!v||!p||isNaN(p)) return '—'; return fmtM(v*p/100); };
 
-let selId = null, editClientId = null, editPropId = null, nextId = 900;
+let selId = null, editClientId = null, editPropId = null, nextId = 1100;
 
 // ======= PERSISTÊNCIA =======
 // ======= CLOUD SYNC =======
@@ -503,6 +508,8 @@ function saveData() {
 }
 
 function loadData() {
+  // Always set the Apps Script URL
+  localStorage.setItem('crm_api_url', 'https://script.google.com/macros/s/AKfycbwl_nsI-crXu3wN5EwdJmLGtVwxE3dJidoMyni3jwNjPx6RFl7TZWANzXTBvhpYZfLJYw/exec');
   try {
     const c = localStorage.getItem('crm_clients');
     const s = localStorage.getItem('crm_steps');
@@ -513,17 +520,10 @@ function loadData() {
     if (p) propostas = JSON.parse(p);
     if (n) nextId = parseInt(n);
   } catch(e) { console.warn('Erro ao carregar local:', e); }
-  // If API configured, sync from cloud on load
-  const apiUrl = getApiUrl();
-  if (apiUrl) {
-    document.getElementById('sync-btn').style.display = 'inline-block';
-    setSyncStatus('Carregando da nuvem…', '#c9a96e');
-    syncNow();
-  } else {
-    // Show setup banner if never configured
-    const hasData = localStorage.getItem('crm_clients');
-    if (!hasData) document.getElementById('setup-banner').style.display = 'flex';
-  }
+  // Always sync from cloud on load
+  document.getElementById('sync-btn').style.display = 'inline-block';
+  setSyncStatus('Carregando da nuvem…', '#c9a96e');
+  syncNow();
 }
 
 function exportData() {
@@ -535,29 +535,88 @@ function exportData() {
   a.click();
 }
 
-let clients = [
-  {id:1,nome:'Rafael Monteiro',tel:'(12) 99812-3344',email:'rafael.m@email.com',origem:'Instagram',status:'Negociação',budget:'2.200.000',pref:'Cyrela Landscape, 4 suítes, varanda gourmet',obs:'Muito interessado, aguarda proposta formal. Visita realizada no stand.',at:['Contato via Instagram — perfil verificado','Visita ao stand agendada','Proposta enviada por WhatsApp']},
-  {id:2,nome:'Isabela Fonseca',tel:'(12) 98765-4321',email:'isa.fonseca@gmail.com',origem:'Indicação',status:'Ativo',budget:'1.800.000',pref:'Condomínio com clube completo, 3 suítes',obs:'Indicação da cliente Camila Rocha. Prioriza lazer.',at:['Indicação recebida de Camila Rocha','Reunião presencial realizada']},
-  {id:3,nome:'Gustavo Almeida',tel:'(12) 99001-7788',email:'gustavo@empresa.com.br',origem:'Site',status:'Interesse',budget:'3.500.000',pref:'Casa em condomínio fechado, mínimo 500m²',obs:'Empresário, busca imóvel para família. Perfil exigente.',at:['Lead captado pelo site']},
-  {id:4,nome:'Patrícia Vieira',tel:'(12) 97823-9900',email:'pat.vieira@outlook.com',origem:'WhatsApp',status:'Concluído',budget:'1.600.000',pref:'Apartamento alto padrão, 3 suítes',obs:'Venda concluída — Residencial Gran Reserva',at:['Contato inicial WhatsApp','3 visitas realizadas','Escritura assinada']},
-  {id:5,nome:'Thiago Barbosa',tel:'(12) 99345-2211',email:'t.barbosa@gmail.com',origem:'Instagram',status:'Inativo',budget:'1.200.000',pref:'Sobrado em condomínio',obs:'Perdeu interesse após 2 meses. Tentar reativação.',at:['Interesse inicial via stories','Sem retorno após follow-up']},
-];
+async function exportExcel() {
+  setSyncStatus('Gerando Excel…', '#c9a96e');
+  try {
+    // Load SheetJS if not loaded
+    if (!window.XLSX) {
+      await new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+        s.onload = res; s.onerror = rej;
+        document.head.appendChild(s);
+      });
+    }
+    const wb = XLSX.utils.book_new();
 
-let steps = [
-  {id:101,cId:1,tipo:'Envio de proposta',canal:'WhatsApp',data:offsetDate(-5),obs:'Proposta formal com simulação financeira',done:true},
-  {id:102,cId:1,tipo:'Negociação de valores',canal:'Ligação',data:offsetDate(0),obs:'Discutir condições de pagamento',done:false},
-  {id:103,cId:1,tipo:'Documentação',canal:'Presencial',data:offsetDate(7),obs:'Reunião para assinar documentos',done:false},
-  {id:201,cId:2,tipo:'Primeiro contato',canal:'WhatsApp',data:offsetDate(-10),obs:'Apresentação inicial',done:true},
-  {id:202,cId:2,tipo:'Envio de portfólio',canal:'E-mail',data:offsetDate(-7),obs:'Portfolio alto padrão Vale do Paraíba',done:true},
-  {id:203,cId:2,tipo:'Agendamento de visita',canal:'WhatsApp',data:offsetDate(-2),obs:'Visita ao empreendimento',done:false},
-  {id:301,cId:3,tipo:'Primeiro contato',canal:'Instagram DM',data:offsetDate(-1),obs:'Lead novo captado pelo site',done:false},
-  {id:302,cId:3,tipo:'Envio de portfólio',canal:'WhatsApp',data:offsetDate(3),obs:'Enviar seleção de casas em condomínio',done:false},
-];
+    // Clientes sheet
+    const clientRows = clients.map(c => ({
+      id: c.id,
+      nome: c.nome || '',
+      tel: c.tel || '',
+      email: c.email || '',
+      origem: c.origem || '',
+      status: c.status || '',
+      budget: c.budget || '',
+      pref: c.pref || '',
+      obs: c.obs || '',
+      at: JSON.stringify(c.at || [])
+    }));
+    const wsC = XLSX.utils.json_to_sheet(clientRows);
+    wsC['!cols'] = [{wch:6},{wch:22},{wch:18},{wch:24},{wch:12},{wch:12},{wch:12},{wch:35},{wch:40},{wch:50}];
+    XLSX.utils.book_append_sheet(wb, wsC, 'Clientes');
 
-let propostas = [
-  {id:801,cId:1,imovel:'Cyrela Landscape — Unidade 304',vtab:'2.100.000',vprop:'1.980.000',pag:'Financiamento bancário',entrada:'500.000',parcelas:'360x de R$ 6.800',data:offsetDate(-3),validade:offsetDate(12),status:'Em negociação',cond:'2 vagas de garagem, armários planejados na cozinha. Entrega prevista: 18 meses.',com:'1,5'},
-  {id:802,cId:4,imovel:'Gran Reserva — Unidade 201',vtab:'1.650.000',vprop:'1.600.000',pag:'FGTS + financiamento',entrada:'320.000',parcelas:'240x de R$ 5.400',data:offsetDate(-30),validade:offsetDate(-20),status:'Aceita',cond:'Entrega em 18 meses. 1 vaga de garagem coberta.',com:'2'},
-];
+    // Cadencia sheet
+    const stepRows = steps.map(s => ({
+      id: s.id, cId: s.cId,
+      tipo: s.tipo || '', canal: s.canal || '',
+      data: s.data || '', obs: s.obs || '',
+      done: s.done ? 'True' : 'False'
+    }));
+    const wsS = XLSX.utils.json_to_sheet(stepRows.length ? stepRows : [{}]);
+    XLSX.utils.book_append_sheet(wb, wsS, 'Cadencia');
+
+    // Propostas sheet
+    const propRows = propostas.map(p => ({
+      id: p.id, cId: p.cId,
+      imovel: p.imovel || '', vtab: p.vtab || '',
+      val: p.val || '', pag: p.pag || '',
+      entrada: p.entrada || '', parcelas: p.parcelas || '',
+      data: p.data || '', validade: p.validade || '',
+      status: p.st || p.status || '', cond: p.cond || '', com: p.com || ''
+    }));
+    const wsP = XLSX.utils.json_to_sheet(propRows.length ? propRows : [{}]);
+    XLSX.utils.book_append_sheet(wb, wsP, 'Propostas');
+
+    // Config sheet
+    const wsCfg = XLSX.utils.aoa_to_sheet([[nextId]]);
+    XLSX.utils.book_append_sheet(wb, wsCfg, 'Config');
+
+    const date = new Date().toISOString().slice(0,10);
+    XLSX.writeFile(wb, 'NR_Leads_CRM_' + date + '.xlsx');
+    setSyncStatus('Excel exportado ✓', '#5DCAA5');
+    setTimeout(() => setSyncStatus('', ''), 3000);
+  } catch(e) {
+    setSyncStatus('Erro ao exportar', '#E24B4A');
+    alert('Erro: ' + e.message);
+  }
+}
+
+let clients = [{"id": 901, "nome": "Leandro Henrique", "tel": "(11) 94931-6688", "email": "", "origem": "Instagram", "status": "Interesse", "budget": "1300000", "pref": "Ouroville e região.", "obs": "Mora em São Bernardo.
+Está vendendo um imóvel para comprar em Taubaté.
+Proximidade com Dutra e Carvalho.", "at": ["Cliente cadastrado", "Cliente Atualizado", "Visita Agendada", "Visitas Realizadas"]}, {"id": 1004, "nome": "Marina Pires", "tel": "(12) 98243-2829", "email": "", "origem": "Instagram", "status": "Ativo", "budget": "2000000", "pref": "Campos do Conde Taubaté, Cyrela e Altos do Cataguá", "obs": "Cliente mora no Campos do Conde Tremembé.
+Dispões de recursos próprios para efetuar a compra.
+Sinaliza estar no momento ideal.", "at": ["Cliente cadastrado", "Cliente Atendido", "Follow Up - 27/04/26"]}, {"id": 1013, "nome": "Júlia Gomes", "tel": "(12) 99119-1942", "email": "", "origem": "Indicação", "status": "Interesse", "budget": "2500000", "pref": "Green Park, San Marco, Village, Cyrela e Ouroville", "obs": "Busca imóveis de 4 quartos (poderia ser 3 suítes e um escritório por ex), em Taubaté, que avalie permuta. 
+
+Indicado por Guilherme Martins", "at": ["Cliente cadastrado", "Portfólio Enviado - 26/04/26"]}, {"id": 1016, "nome": "Andréa Baseggio", "tel": "(11) 94256-0240", "email": "", "origem": "Instagram", "status": "Ativo", "budget": "1400000", "pref": "Colinas, Quinta das Palmeiras", "obs": "Cliente mora no Terrazzo.
+Está vendendo um imóvel.
+Fase de Negociação.
+Pediu visita na Casa Soho.", "at": ["Cliente cadastrado"]}, {"id": 1020, "nome": "Ana Carolina", "tel": "(12) 97410-0185", "email": "", "origem": "Instagram", "status": "Ativo", "budget": "1700000", "pref": "Ouroville ", "obs": "Solicitou visita na Casa Oxford.
+Está finalizando a venda de uma casa no Conde Tremembé.", "at": ["Cliente cadastrado"]}, {"id": 1027, "nome": "David Weggs", "tel": "(12) 99156‑2604‬", "email": "", "origem": "Instagram", "status": "Ativo", "budget": "1200000", "pref": "Preferência seria do Shopping - sentido Quiririm", "obs": "", "at": ["Cliente cadastrado"]}, {"id": 1032, "nome": "Wanderley Marcussi", "tel": "11982230218", "email": "", "origem": "WhatsApp", "status": "Interesse", "budget": "1200000", "pref": "Casa em condomínio em Taubaté ou Tremembé. Aceita permuta com apartamento 1 dorm. 47m² próximo ao metrô Belém SP, avaliado em R$ 315 mil.", "obs": "Cliente antigo — já negociaram venda de casa no OuroVille. Retoma busca na segunda quinzena de maio após férias. Interesse em imóveis que aceitem permuta.", "at": ["Primeiro contato via WhatsApp em 21/04/2026 — interesse em casa em condomínio com permuta de apto em SP"]}, {"id": 1033, "nome": "Raquel Garcia", "tel": "12991820158", "email": "", "origem": "WhatsApp", "status": "Ativo", "budget": "2500000", "pref": "Casa em condomínio em Taubaté — interesse no San Marco (Virtutti). Estuda permuta com apartamento 3 quartos (1 suíte), 140m², 2 vagas, 11º andar, Edifício Portal da Independência 1, Av. Emílio Winther, avaliado em R$ 700 mil.", "obs": "Cliente com perfil de permuta. Visita realizada em 21/04 pelo corretor Messias . Já visitaram imóvel anteriormente no Colinas do Belém.", "at": ["Primeiro contato via WhatsApp em 13/04/2026 — interesse em casa no San Marco com permuta de apartamento avaliado em R$ 700 mil"]}, {"id": 1035, "nome": "Leticia Lopes", "tel": "11943439382", "email": "", "origem": "WhatsApp", "status": "Interesse", "budget": "250000", "pref": "Terreno em condomínio em Taubaté. Lote plano ou com pouco aclive, 400-500m². Budget a partir de R$ 300 mil. Interesse no Condomínio Quinta das Palmeiras (lotes de 300-360m² entre R$ 265-310 mil). Mora em Santa Isabel, não conhece a região.", "obs": "Visita ao condomínio em negociação. Em 28/04 informou que vai consultar o marido e retorna. Aguardo posição para agendamento.", "at": ["Primeiro contato via WhatsApp em 09/04/2026 — interesse em terreno em condomínio em Taubaté para construção"]}];
+
+let steps = [{"id": 1005, "cId": 1004, "tipo": "Primeiro contato", "canal": "Instagram DM", "data": "2026-04-05", "obs": "Solicitou visitas em imoveis interessantes do Instagram.", "done": true}, {"id": 1006, "cId": 1004, "tipo": "Agendamento de visita", "canal": "Instagram DM", "data": "2026-04-17", "obs": "Solicitou visita no Altos do Cataguá, Cyrela e Conde Taubaté.", "done": true}, {"id": 1007, "cId": 1004, "tipo": "Visita ao imóvel", "canal": "Presencial", "data": "2026-04-18", "obs": "Atendimento conduzido por Messias.", "done": true}, {"id": 1008, "cId": 1004, "tipo": "Follow-up pós-visita", "canal": "WhatsApp", "data": "2026-04-24", "obs": "Último retorno da cliente, sinalizando interesse de proposta na Casa Amalfi no Campos do Conde Taubaté.", "done": true}, {"id": 1009, "cId": 1004, "tipo": "Follow-up pós-visita", "canal": "WhatsApp", "data": "2026-04-27", "obs": "Solicitei retorno sobre últimos imóveis ofertados e decisão de formalizar proposta no Conde.", "done": true}, {"id": 1010, "cId": 901, "tipo": "Primeiro contato", "canal": "WhatsApp", "data": "2026-04-27", "obs": "Chegou através do Instagram e chamou no Whatsapp.", "done": true}, {"id": 1011, "cId": 901, "tipo": "Agendamento de visita", "canal": "WhatsApp", "data": "2026-04-27", "obs": "Ouroville", "done": true}, {"id": 1012, "cId": 901, "tipo": "Visita ao imóvel", "canal": "Presencial", "data": "2026-04-27", "obs": "Ouroville às 14h30.", "done": true}, {"id": 1014, "cId": 1013, "tipo": "Primeiro contato", "canal": "WhatsApp", "data": "2026-04-25", "obs": "Solicitou mais informações sobre Casa no Green Park e conversamos sobre seus interesses em geral.", "done": true}, {"id": 1015, "cId": 1013, "tipo": "Envio de portfólio", "canal": "WhatsApp", "data": "2026-04-26", "obs": "Foram enviados 06 imóveis que foram selecionados pela cliente. Depois, complementei com mais 09 sugestões.", "done": true}, {"id": 1017, "cId": 1016, "tipo": "Agendamento de visita", "canal": "WhatsApp", "data": "2026-04-23", "obs": "Colinas - Casa Soho", "done": true}, {"id": 1018, "cId": 1016, "tipo": "Visita ao imóvel", "canal": "Presencial", "data": "2026-04-25", "obs": "Visita às 11h - Casa Soho e Quinta das Palmeiras", "done": true}, {"id": 1019, "cId": 1016, "tipo": "Follow-up pós-visita", "canal": "WhatsApp", "data": "2026-04-30", "obs": "", "done": false}, {"id": 1021, "cId": 1020, "tipo": "Visita ao imóvel", "canal": "Presencial", "data": "2026-04-26", "obs": "Ouroville. Visitou 03 imóveis com Messias. Gostou da Casa Oxford", "done": true}, {"id": 1022, "cId": 1020, "tipo": "Follow-up pós-visita", "canal": "WhatsApp", "data": "2026-04-27", "obs": "Feedback sobre visitas em geral e possível proposta.", "done": false}, {"id": 1025, "cId": 901, "tipo": "Follow-up pós-visita", "canal": "WhatsApp", "data": "2026-05-15", "obs": "Saber como anda o processo de venda da casa em São Bernardo", "done": false}, {"id": 1026, "cId": 1013, "tipo": "Reativação", "canal": "WhatsApp", "data": "2026-04-30", "obs": "", "done": false}, {"id": 1028, "cId": 1027, "tipo": "Agendamento de visita", "canal": "WhatsApp", "data": "2026-04-30", "obs": "", "done": false}, {"id": 1029, "cId": 1027, "tipo": "Visita ao imóvel", "canal": "Presencial", "data": "2026-05-02", "obs": "Período da Manhã", "done": false}, {"id": 1030, "cId": 1027, "tipo": "Envio de portfólio", "canal": "WhatsApp", "data": "2026-04-28", "obs": "11 opções enviadas", "done": true}, {"id": 1031, "cId": 1004, "tipo": "Outro", "canal": "WhatsApp", "data": "2026-04-28", "obs": "Aguardando Retorno da Cliente", "done": false}, {"id": 1034, "cId": 1033, "tipo": "Follow-up pós-visita", "canal": "WhatsApp", "data": "2026-04-30", "obs": "Saber mais sobre as visitas passadas e tentar agendar novas", "done": false}, {"id": 1036, "cId": 1035, "tipo": "Agendamento de visita", "canal": "WhatsApp", "data": "2026-04-28", "obs": "Realizei contato hoje com intuito de agendar visitas.", "done": true}, {"id": 1037, "cId": 1035, "tipo": "Outro", "canal": "WhatsApp", "data": "2026-04-28", "obs": "Cliente respondeu dizendo que conversará com o marido e retornará.", "done": false}];
+
+let propostas = [{"id": 802, "cId": 4, "imovel": "Gran Reserva — Unidade 201", "vtab": "1.650.000", "vprop": "1.600.000", "pag": "FGTS + financiamento", "entrada": "320.000", "parcelas": "240x de R$ 5.400", "data": "2026-04-03", "validade": "2026-04-13", "status": "Aceita", "cond": "Entrega em 18 meses. 1 vaga de garagem coberta.", "com": "2"}];
 
 // ======= NAVIGATION =======
 function goTo(tab) {
@@ -974,6 +1033,200 @@ function saveFromWA() {
   renderList();
   // Auto-select the new client
   selectClient(nextId);
+}
+
+
+// ======= IMPORTAR (Excel .xlsx ou Backup .json) =======
+async function handleImport(event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  const name = file.name.toLowerCase();
+  if (name.endsWith('.json')) {
+    await handleJsonImport(file);
+  } else {
+    await handleXlsxImport(file);
+  }
+}
+
+async function handleJsonImport(file) {
+  setSyncStatus('Lendo backup…', '#c9a96e');
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+
+    // Support both backup format and raw arrays
+    const importedClients  = data.clients   || (Array.isArray(data) ? data : []);
+    const importedSteps    = data.steps     || [];
+    const importedPropostas= data.propostas || [];
+    const importedNextId   = data.nextId    || data.exportedAt ? (data.nextId || nextId) : nextId;
+
+    if (!importedClients.length) throw new Error('Nenhum cliente encontrado no arquivo JSON.');
+
+    const msg = `Importar backup JSON?
+
+• ${importedClients.length} clientes
+• ${importedSteps.length} etapas de cadência
+• ${importedPropostas.length} propostas
+
+Isso substituirá os dados atuais.`;
+    if (!confirm(msg)) { setSyncStatus('', ''); return; }
+
+    clients   = importedClients;
+    steps     = importedSteps;
+    propostas = importedPropostas;
+    if (importedNextId > nextId) nextId = importedNextId;
+
+    saveData();
+    renderList();
+    setSyncStatus('JSON importado ✓', '#5DCAA5');
+    setTimeout(() => setSyncStatus('', ''), 3000);
+  } catch(e) {
+    setSyncStatus('Erro ao importar JSON', '#E24B4A');
+    alert('Erro ao importar: ' + e.message);
+  }
+}
+
+// ======= IMPORTAR EXCEL (Google Sheets .xlsx) =======
+async function handleXlsxImport(file) {
+  if (!file) return;
+
+  setSyncStatus('Lendo planilha…', '#c9a96e');
+
+  try {
+    // Dynamically load SheetJS
+    if (!window.XLSX) {
+      await new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+        s.onload = res; s.onerror = rej;
+        document.head.appendChild(s);
+      });
+    }
+
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'arraybuffer', cellDates: true });
+
+    // Parse Clientes sheet
+    const wsC = wb.Sheets['Clientes'];
+    if (!wsC) throw new Error('Aba "Clientes" não encontrada na planilha.');
+    const rowsC = XLSX.utils.sheet_to_json(wsC, { defval: '' });
+
+    const importedClients = rowsC.map(r => ({
+      id: parseInt(r.id) || nextId++,
+      nome: String(r.nome || ''),
+      tel: String(r.tel || ''),
+      email: String(r.email || ''),
+      origem: String(r.origem || ''),
+      status: String(r.status || 'Interesse'),
+      budget: String(r.budget || '').replace('.00','').replace(',00',''),
+      pref: String(r.pref || ''),
+      obs: String(r.obs || ''),
+      at: (() => {
+        const v = r.at;
+        if (!v) return [];
+        if (typeof v === 'string') {
+          try { return JSON.parse(v); } catch(e) { return [v]; }
+        }
+        return Array.isArray(v) ? v : [String(v)];
+      })()
+    })).filter(c => c.nome);
+
+    if (!importedClients.length) throw new Error('Nenhum cliente encontrado na planilha.');
+
+    // Parse Cadencia sheet
+    let importedSteps = [];
+    const wsS = wb.Sheets['Cadencia'];
+    if (wsS) {
+      const rowsS = XLSX.utils.sheet_to_json(wsS, { defval: '' });
+      importedSteps = rowsS.map(r => {
+        let data = '';
+        if (r.data) {
+          if (r.data instanceof Date) {
+            data = r.data.toISOString().slice(0,10);
+          } else if (typeof r.data === 'string') {
+            if (r.data.includes('T')) data = r.data.slice(0,10);
+            else data = r.data.slice(0,10);
+          }
+        }
+        return {
+          id: parseInt(r.id) || nextId++,
+          cId: parseInt(r.cId) || 0,
+          tipo: String(r.tipo || ''),
+          canal: String(r.canal || ''),
+          data: data,
+          obs: String(r.obs || ''),
+          done: r.done === true || r.done === 'true' || r.done === 'True' || r.done === 1
+        };
+      }).filter(s => s.tipo);
+    }
+
+    // Parse Propostas sheet
+    let importedProps = [];
+    const wsP = wb.Sheets['Propostas'];
+    if (wsP) {
+      const rowsP = XLSX.utils.sheet_to_json(wsP, { defval: '' });
+      if (rowsP.length) importedProps = rowsP;
+    }
+
+    // Parse nextId from Config
+    const wsCfg = wb.Sheets['Config'];
+    if (wsCfg) {
+      const cfgRows = XLSX.utils.sheet_to_json(wsCfg, { header: 1 });
+      if (cfgRows.length && cfgRows[0][0]) {
+        const n = parseInt(cfgRows[0][0]);
+        if (!isNaN(n) && n > nextId) nextId = n;
+      }
+    }
+
+    // Confirm and apply
+    const msg = `Importar planilha Excel?
+
+• ${importedClients.length} clientes
+• ${importedSteps.length} etapas de cadência
+• ${importedProps.length} propostas
+
+Isso substituirá os dados atuais.`;
+    if (!confirm(msg)) { setSyncStatus('', ''); return; }
+
+    clients = importedClients;
+    steps = importedSteps;
+    if (importedProps.length) propostas = importedProps;
+
+    saveData();
+    renderList();
+    setSyncStatus('Excel importado ✓', '#5DCAA5');
+    setTimeout(() => setSyncStatus('', ''), 3000);
+
+  } catch(e) {
+    setSyncStatus('Erro ao importar Excel', '#E24B4A');
+    alert('Erro ao importar: ' + e.message);
+    console.error(e);
+  }
+}
+
+
+function restoreBackup(event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.clients) clients = data.clients;
+      if (data.steps) steps = data.steps;
+      if (data.propostas) propostas = data.propostas;
+      if (data.nextId) nextId = data.nextId;
+      saveData();
+      renderList();
+      setSyncStatus('Backup restaurado ✓', '#5DCAA5');
+      alert('Backup restaurado com sucesso! ' + clients.length + ' clientes carregados.');
+    } catch(err) {
+      alert('Erro ao restaurar: arquivo inválido.');
+    }
+  };
+  reader.readAsText(file);
 }
 
 // Init
